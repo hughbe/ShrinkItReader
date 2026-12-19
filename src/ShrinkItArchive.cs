@@ -1,7 +1,6 @@
 using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.Contracts;
-using System.Text;
 using BinaryIIReader;
 using ShrinkItReader.Utilities;
 
@@ -132,12 +131,12 @@ public class ShrinkItArchive
     /// Gets the file name of the specified archive entry.
     /// </summary>
     /// <param name="entry">The archive entry.</param>
-    /// <returns>The file name of the archive entry.</returns>
+    /// <returns>The file name of the archive entry, decoded as Mac OS Roman, with the separator of its file system.</returns>
     public string GetFileName(ShrinkItArchiveEntry entry)
     {
         if (ReadDecompressedData(entry, ShrinkItThreadClassification.FileName, 0x0000) is byte[] fileNameData)
         {
-            return Encoding.ASCII.GetString(fileNameData);
+            return MacRoman.GetString(fileNameData);
         }
 
         return entry.FileName;

@@ -1,5 +1,4 @@
 using System.Buffers.Binary;
-using System.Text;
 using ShrinkItReader.Utilities;
 
 namespace ShrinkItReader;
@@ -50,7 +49,7 @@ public class ShrinkItArchiveEntry
     public ushort FileNameLength { get; }
 
     /// <summary>
-    /// Gets the file name of the archive entry.
+    /// Gets the file name of the archive entry, decoded as Mac OS Roman.
     /// </summary>
     public string FileName { get; }
 
@@ -157,7 +156,7 @@ public class ShrinkItArchiveEntry
                 throw new ArgumentException("Stream is too small to contain full filename data.", nameof(stream));
             }
 
-            FileName = Encoding.ASCII.GetString(filenameData);
+            FileName = MacRoman.GetString(filenameData);
         }
         else
         {
@@ -245,7 +244,7 @@ public class ShrinkItArchiveEntry
 
         if (FileNameLength > 0)
         {
-            FileName = Encoding.ASCII.GetString(data.Slice(pos, FileNameLength));
+            FileName = MacRoman.GetString(data.Slice(pos, FileNameLength));
             pos += FileNameLength;
         }
         else
