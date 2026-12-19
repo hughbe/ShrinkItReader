@@ -122,7 +122,10 @@ public class AppleIIDiskTests
                 throw new InvalidOperationException($"Entry {i} has an invalid or empty file name.");
             }
 
-            string entryOutputPath = Path.Combine(outputDir, fileName);
+            // NuFX keeps the file system's path separator in the low byte of the file system information: '/' for
+            // ProDOS, ':' for HFS. Windows refuses ':' and other characters in a name, so each part is made safe.
+            char separator = (char)(entry.HeaderBlock.FileSystemInfo & 0xFF);
+            string entryOutputPath = Path.Combine([outputDir, .. fileName.Split(separator).Select(SafeFileName)]);
 
             // Ensure the directory for the entry exists
             Directory.CreateDirectory(Path.GetDirectoryName(entryOutputPath)!);
@@ -600,12 +603,28 @@ public class AppleIIDiskTests
             }
         }
     }
+
+    private static string SafeFileName(string name)
+    {
+        var safe = name.ToCharArray();
+        for (int i = 0; i < safe.Length; i++)
+        {
+            if (safe[i] < ' ' || safe[i] is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*')
+            {
+                safe[i] = '_';
+            }
+        }
+
+        // Windows also drops a trailing dot or space.
+        if (safe.Length > 0 && safe[^1] is '.' or ' ')
+        {
+            safe[^1] = '_';
+        }
+
+        return new string(safe);
+    }
 }
 
-/// <summary>
-/// SHA256 verification tests to ensure the LZW decompressor produces correct output.
-/// These tests verify that decompressed data matches expected SHA256 hashes.
-/// </summary>
 public class Sha256VerificationTests
 {
     private static string ComputeSha256(byte[] data)
