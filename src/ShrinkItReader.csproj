@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -33,7 +33,7 @@
   <ItemGroup>
     <PackageReference Include="BinaryIIReader" Version="1.0.0" />
     <PackageReference Include="ProDosVolumeReader" Version="1.0.0" />
-    <PackageReference Include="System.IO.Hashing" Version="10.0.2" />
+    <PackageReference Include="System.IO.Hashing" Version="11.0.1" />
   </ItemGroup>
 
 </Project>
