@@ -1,7 +1,8 @@
-using System.Buffers;
 using System.Buffers.Binary;
+using System.Buffers;
 using System.Diagnostics.Contracts;
 using BinaryIIReader;
+using MacOSRoman;
 using ShrinkItReader.Utilities;
 
 namespace ShrinkItReader;

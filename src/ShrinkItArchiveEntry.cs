@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using MacOSRoman;
 using ShrinkItReader.Utilities;
 
 namespace ShrinkItReader;
