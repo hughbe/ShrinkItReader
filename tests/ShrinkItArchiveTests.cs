@@ -623,6 +623,20 @@ public class AppleIIDiskTests
 
         return new string(safe);
     }
+
+    [Fact]
+    public void GetFileName_MacOSRomanName_DecodesTheCharacters()
+    {
+        // An HFS name in a real archive with one byte changed to 0xAA, which Mac OS Roman maps to the trade mark sign.
+        byte[] data = File.ReadAllBytes(Path.Combine("Samples", "ftp.apple.asimov.net/images/disk_utils/archivers/LHAExtractor.2.1.0.opt.shk"));
+        int name = data.AsSpan().IndexOf("LHA:Source:crcio.cc"u8);
+        Assert.True(name >= 0);
+        data[name + "LHA:".Length] = 0xAA;
+
+        var archive = new ShrinkItArchive(new MemoryStream(data));
+
+        Assert.Contains(archive.Entries, entry => archive.GetFileName(entry) == "LHA:\u2122ource:crcio.cc");
+    }
 }
 
 public class Sha256VerificationTests
