@@ -20,7 +20,7 @@ A lightweight .NET library for reading ShrinkIt (NuFX) archive files (.shk, .sdk
   - MS-DOS
   - CP/M
 - Zero external dependencies (core library)
-- Built for .NET 9.0
+- Built for .NET 10.0
 
 ## Installation
 
@@ -327,7 +327,7 @@ dotnet run --project dumper/ShrinkItDumper.csproj -- <input> [-o|--output <path>
 Or after building:
 
 ```sh
-./dumper/bin/Release/net9.0/ShrinkItDumper <input> [-o|--output <path>]
+./dumper/bin/Release/net10.0/ShrinkItDumper <input> [-o|--output <path>]
 ```
 
 **Arguments:**
@@ -380,7 +380,19 @@ Output Directory: /path/to/extracted_files
 
 ## Requirements
 
-- .NET 9.0 or later
+- .NET 10.0 or later
+
+## Releasing
+
+Pushing a version tag such as `v1.0.1` runs `.github/workflows/release.yml`. It builds and tests the library, packs
+it with the tag's version, and publishes the package and its symbols to NuGet with Trusted Publishing, so no API key
+is stored. It needs a Trusted Publishing policy on nuget.org for this repository and `release.yml`, and the
+repository secret `NUGET_USER` set to the nuget.org account name.
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 ## License
 

@@ -1,5 +1,6 @@
 using System.Buffers;
 using System.Buffers.Binary;
+using System.IO.Hashing;
 using System.Runtime.CompilerServices;
 using ShrinkItReader.Utilities;
 
@@ -11,6 +12,11 @@ namespace ShrinkItReader;
 /// </summary>
 internal static class LzwDecompressor
 {
+    // CRC-16/XMODEM (polynomial 0x1021, starting at 0) computed as a CRC-32: with the polynomial in the top 16 bits and
+    // no reflection, the top 16 bits of the CRC-32 are the CRC-16, and System.IO.Hashing vectorises it.
+    private static readonly Crc32ParameterSet Crc16Xmodem = Crc32ParameterSet.Create(
+        polynomial: 0x1021u << 16, initialValue: 0, finalXorValue: 0, reflectValues: false);
+
     private const int BlockSize = 4096;
     private const int ClearCode = 0x0100;
     private const int FirstCode = 0x0101;
@@ -158,7 +164,7 @@ internal static class LzwDecompressor
             bool resetFix = false;
 
             // LZW/1 CRC accumulator
-            ushort chunkCrc = 0x0000;
+            var chunkCrc = new Crc32(Crc16Xmodem);
 
             while (uncompRemaining > 0)
             {
@@ -251,7 +257,7 @@ internal static class LzwDecompressor
                 // CRC for LZW/1 always covers the full 4K block (including zero-padding)
                 if (!isType2)
                 {
-                    chunkCrc = Crc16.Calculate(blockSpan.Slice(0, BlockSize), chunkCrc);
+                    chunkCrc.Append(blockSpan.Slice(0, BlockSize));
                 }
 
                 // Write to output via the sink
@@ -260,10 +266,11 @@ internal static class LzwDecompressor
             }
 
             // Verify LZW/1 embedded CRC
-            if (!isType2 && chunkCrc != fileCrc)
+            ushort crc = (ushort)(chunkCrc.GetCurrentHashAsUInt32() >> 16);
+            if (!isType2 && crc != fileCrc)
             {
                 throw new InvalidOperationException(
-                    $"LZW/1 CRC mismatch: expected 0x{fileCrc:X4}, got 0x{chunkCrc:X4}.");
+                    $"LZW/1 CRC mismatch: expected 0x{fileCrc:X4}, got 0x{crc:X4}.");
             }
         }
         finally
